@@ -1,6 +1,6 @@
 # Painting guide
 
-One recipe for all the scenery and bases, so that everything looks like the same place. Any brand works.
+One recipe for all the scenery and bases, and one line for each side, so that everything looks like the same place. Any brand works.
 
 ## The three materials
 
@@ -12,6 +12,16 @@ One recipe for all the scenery and bases, so that everything looks like the same
 
 **Choose one glow colour and use it nowhere else.** The pictures use amber. The same colour goes in the gate's grooves, in the lines on the bases, and in one small place on every figure, such as the eyes or a gem.
 That single colour is what makes figures from different makers look like one collection.
+
+## The figures
+
+| Side | Prime | Main colours | Where the glow goes |
+| --- | --- | --- | --- |
+| **The Buried** | Black | Dark blue-grey on every edge, like the gate | The slit in the mask, the gem on the chest, the Locksmith's eye |
+| **The Oathbound** | Mid grey | Bright steel, one cloth colour for all the cloaks, brass bells | Lamps and candles |
+| **The Scrapkin** | Dark brown | Pale stems, one loud cap colour each, rusty metal | The stove door, and lamps they stole |
+| **Gargoyle and Wallwalker** | As city stone | The same recipe as the ruins, so that they hide in them | Eyes, and the window in the Wallwalker's chest |
+| **Cellar worm** | Mid grey | Pale pink-grey between the rings, bone on the plates | None. It eats light |
 
 ## The glow
 
