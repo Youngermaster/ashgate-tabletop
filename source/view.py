@@ -6,6 +6,8 @@ def shot(items,out,frm=(-35,28),at=None,span=None,size=(1400,1050),bg='#a59f94',
     p=pv.Plotter(off_screen=True,window_size=size,lighting='none'); p.set_background(bg); L=[]
     from matplotlib.colors import to_rgb
     for m,c,*fl in items:
+        two=None
+        if isinstance(c,tuple): c,two,cut=c
         d=pd(m).compute_normals(split_vertices=False,feature_angle=40)
         if fl: p.add_mesh(pd(m).compute_normals(split_vertices=True,feature_angle=30),color=c,smooth_shading=False,ambient=.25,diffuse=.75)
         elif paint:
@@ -14,7 +16,7 @@ def shot(items,out,frm=(-35,28),at=None,span=None,size=(1400,1050),bg='#a59f94',
             for _ in range(8): s=G@s/dg[:,None]
             cv=((v-s)*m.vertex_normals).sum(1); 
             for _ in range(1): cv=.5*cv+.5*(G@cv)/dg
-            k=np.clip(cv/.35,-1,1); col=np.array(to_rgb(c))[None]*(1+np.where(k>0,.75*k,.62*k))[:,None]; d['c']=(np.clip(col,0,1)*255).astype(np.uint8); p.add_mesh(d,scalars='c',rgb=True,smooth_shading=True,ambient=.18,diffuse=.85,specular=.04)
+            k=np.clip(cv/.35,-1,1); base_=np.array(to_rgb(c))[None] if two is None else np.where((m.vertices[:,2]<cut)[:,None],np.array(to_rgb(two))[None],np.array(to_rgb(c))[None]); col=base_*(1+np.where(k>0,.75*k,.62*k))[:,None]; d['c']=(np.clip(col,0,1)*255).astype(np.uint8); p.add_mesh(d,scalars='c',rgb=True,smooth_shading=True,ambient=.18,diffuse=.85,specular=.04)
         else: p.add_mesh(d,color=c,smooth_shading=True,ambient=.18,diffuse=.85)
         L.append(m.bounds)
     lo=np.min([b[0] for b in L],0); hi=np.max([b[1] for b in L],0); at=(lo+hi)/2 if at is None else np.array(at,float); span=span or np.linalg.norm(hi-lo)*1.02

@@ -1,6 +1,14 @@
 import sys; sys.path.insert(0,'gen'); from stone import *
 LEDGE=60.          # top of the inside ledges: the upper floor lies here
-FT=4.0             # floor thickness
+FT=5.0             # floor thickness
+JA=[(76,14),(14,60),(64,56)],[(28,14),(14,28)]            # each floor: magnets at three points, pegs at two
+JB=[(-66,14),(-14,50),(-54,50)],[(-28,14),(-14,28)]
+def joint(F,J):
+    for x,y in J[0]: pocket(F,x,y,LEDGE)
+    for x,y in J[1]: peg(F,x,y,LEDGE)
+def under(F,J):
+    for x,y in J[0]: lid(F,x,y); pocket(F,x,y,0,False)
+    for x,y in J[1]: lid(F,x,y,PEG_H+.6+ROOF,PEG_D/2+1.6); pocket(F,x,y,0,False,PEG_D+.8,PEG_H+.6)
 def pier(F,x,y,steps,z=((9.5,34),(8.2,66),(6.8,118))):
     for s,z1 in steps or z:
         F.add(lambda X,Y,Z,s=s,z1=z1:np.maximum(np.maximum(np.maximum(np.abs(X-x),np.abs(Y-y))-s+.35*np.clip(1-np.abs((Z%8.2)-4.1)/.6,0,1),(Z-z1)+1.2*(np.maximum(np.abs(X-x),np.abs(Y-y))-s+3)),-Z-1),(x-14,y-14,-1),(x+14,y+14,z1+6),.3)
@@ -15,15 +23,14 @@ def ruin_a(h):
     heap(F,(113,17),13,8,r,40,4.6,2.,(1.05,.95)); heap(F,(20,90),13,7,r,34,4.4,2.,(.9,1.1)); heap(F,(15,15),10,4,r,16,3.4,2.); heap(F,(60,-7),6,3,r,10,2.6,1.)
     for c,s,a in(((80,34,4.),(15,8,6.5),(25,8,-6)),((44,78,4),(13,8,6.5),(-40,-9,5))): block(F,c,s,a,r)
     F.rough(.3,5); F.rough(.12,1.8); F.fill_under(); flat_above(F,(8.4,8.4),(84,72),LEDGE,5)
-    for x,y in((28,12.4),(76,12.4),(12.4,28),(12.4,60),(64,56)): pocket(F,x,y,LEDGE)
+    joint(F,JA)
     return F,220000
 def floor_piece(poly,pockets,h,seed,cols=()):
     F=Field((0,0,0),(100,92,8),h,seed); r=F.rng; ground(F,poly,FT-.4,r,(14,14),True,-.15)
     F.rough(.18,3); F.cut(lambda X,Y,Z:Z*1.,(-9,-9,-2),(120,120,.01))
-    for x,y in pockets: pocket(F,x,y,0,False)
-    return F
+    under(F,pockets); return F
 def floor_a(h):
-    F=floor_piece([(10.2,10.2),(82.5,10.2),(82,22),(75,34),(76,58),(66,66),(50,63),(36,74),(10.2,75)],((28,12.4),(76,12.4),(12.4,28),(12.4,60),(64,56)),h,21); return F,90000
+    F=floor_piece([(10.2,10.2),(82.5,10.2),(82,22),(75,34),(76,58),(66,66),(50,63),(36,74),(10.2,75)],JA,h,21); return F,90000
 def ruin_b(h):
     """A smaller corner with a doorway: the mirror hand of ruin A."""
     F=Field((-104,-14,0),(14,92,108),h,17); r=F.rng
@@ -35,12 +42,12 @@ def ruin_b(h):
     pier(F,-2,2,((9.5,30),(8.2,64),(6.8,94))); column(F,-54,50,2.,LEDGE+.6)
     heap(F,(-86,14),12,8,r,36,4.6,2.); heap(F,(-22,74),11,6,r,26,4.2,2.); heap(F,(-14,14),9,4,r,14,3.2,2.); block(F,(-66,30,4),(14,8,6.5),(-20,8,6),r)
     F.rough(.3,5); F.rough(.12,1.8); F.fill_under(); flat_above(F,(-73,8.4),(-8.4,62),LEDGE,5)
-    for x,y in((-28,12.4),(-66,12.4),(-12.4,28),(-12.4,50),(-54,50)): pocket(F,x,y,LEDGE)
+    joint(F,JB)
     return F,180000
 def floor_b(h):
     F=Field((-84,0,0),(0,70,8),h,41); r=F.rng; ground(F,[(-10.2,10.2),(-74,10.2),(-72,24),(-63,32),(-66,54),(-52,60),(-38,56),(-26,64),(-10.2,63)],FT-.4,r,(14,14),True,-.15); F.rough(.18,3)
     F.cut(lambda X,Y,Z:Z*1.,(-120,-9,-2),(20,120,.01))
-    for x,y in((-28,12.4),(-66,12.4),(-12.4,28),(-12.4,50),(-54,50)): pocket(F,x,y,0,False)
+    under(F,JB)
     return F,80000
 def facade(h):
     """The front of the cathedral: one great window between two buttresses. It stands alone and blocks a line of sight."""

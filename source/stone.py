@@ -103,7 +103,7 @@ def wall(F,o,ang,L,H,t,top,openings=(),seed=0,ledge=None,courses=(),buttress=(),
     if plinth: e=np.clip(11-V,0,2.2); To=np.maximum(To,t/2+e-.7*g); Ti=np.maximum(Ti,t/2+np.clip(8-V,0,1.2)-.7*g)
     for y in courses: c=np.where((V>=y-1.8)&(V<=y+3.2),np.clip(V-(y-1.8),0,2.0),0); c=np.where(V>y+1.6,np.clip(y+3.2-V,0,1.6)*1.2,c); To=np.where(c>0,np.maximum(To,t/2+c),To)
     if ledge is not None:
-        dep=8.; c=np.where((V<=ledge)&(V>ledge-dep-3),np.clip(V-(ledge-dep-3),0,dep),0); Ti=np.where(c>0,np.maximum(Ti,t/2+c-.4*np.clip(1-np.abs((U%14)-7)/.8,0,1)),Ti)
+        dep=10.8; c=np.where((V<=ledge)&(V>ledge-dep-3),np.clip(V-(ledge-dep-3),0,dep),0); Ti=np.where(c>0,np.maximum(Ti,t/2+c-.4*np.clip(1-np.abs((U%14)-7)/.8,0,1)),Ti)
     for (c,w,dp,ht) in buttress:                    # stepped, with sloping shoulders
         q=np.zeros_like(V)
         for k,(f,s) in enumerate(((1.,.52),(.62,.82),(.3,1.))): q=np.maximum(q,np.minimum(dp*f,np.clip((ht*s-V)*.6,0,99)))
@@ -172,10 +172,16 @@ def ground(F,poly,th,rng,tile=(15,15),paving=True,bev=1.):
         i=np.clip(((X-xs[0])/h).round().astype(int),0,len(xs)-1); j=np.clip(((Y-ys[0])/h).round().astype(int),0,len(ys)-1); i,j=np.broadcast_arrays(i,j); D=d[i,j]; H=hh[i,j]; return np.maximum(np.maximum(Z-th-H,D+np.maximum(Z,0)*bev),-Z-1)*.8
     F.add(f,(x0-5,y0-5,-1),(x1+5,y1+5,th+2),0)
 
-MAG_D,MAG_H=4.25,2.3        # pocket for a 4 x 2 mm disc magnet
+MAG_D,MAG_H=5.3,3.1         # pocket for a 5 x 2.8 mm disc magnet
+ROOF=.9                      # solid plastic kept over a pocket that opens downwards
 def pocket(F,x,y,z,down=True,d=MAG_D,hh=MAG_H):
     """A round pocket. down=True: opened from above at height z. Otherwise opened from below at height z."""
     lo,hi=(z-hh,z+3) if down else (z-3,z+hh); F.cut(lambda X,Y,Z:np.maximum(np.hypot(X-x,Y-y)-d/2,np.maximum(lo-Z,Z-hi)),(x-4,y-4,lo-1),(x+4,y+4,hi+1))
+def lid(F,x,y,z=MAG_H+ROOF,r=MAG_D/2+1.3):
+    """A low round boss, so that worn paving never breaks through into the pocket under it."""
+    F.add(lambda X,Y,Z:np.maximum(np.maximum(np.hypot(X-x,Y-y)-r+.5*np.clip(Z-z+.5,0,1),Z-z),-Z),(x-r-1,y-r-1,-1),(x+r+1,y+r+1,z+1))
+PEG_D,PEG_H=4.,2.2           # printed peg on a ledge, and the hole for it in the floor above
+def peg(F,x,y,z): F.add(lambda X,Y,Z:np.maximum(np.maximum(np.hypot(X-x,Y-y)-PEG_D/2+np.clip(Z-z-PEG_H+.6,0,1),Z-z-PEG_H),z-1.5-Z),(x-4,y-4,z-2),(x+4,y+4,z+4))
 def flat_above(F,lo,hi,z,up=6):
     F.cut(lambda X,Y,Z:np.maximum(np.maximum(np.maximum(lo[0]-X,X-hi[0]),np.maximum(lo[1]-Y,Y-hi[1])),np.maximum(z-Z,Z-z-up)),(lo[0]-1,lo[1]-1,z-1),(hi[0]+1,hi[1]+1,z+up+1))
 def column(F,x,y,z0,z1,r=4.6,broken=False,cap=True,rng=None):
